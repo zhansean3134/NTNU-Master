@@ -27,4 +27,6 @@ const video = document.getElementById("intro-video");
 video.addEventListener("ended", function() {
         document.getElementById("video-screen").hidden = true;
         document.getElementById("world-screen").hidden = false;
+
+        initWorld();
 });
