@@ -33,7 +33,7 @@ button {
         inset: 0;
         z-index: 10;
 
-        background-image: url('NTNUst.png');
+        background-image: url('assets/images/NTNUst.png');
         background-size: 100% 100%;
         background-position: center;
         background-repeat: no-repeat;
