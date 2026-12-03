@@ -56,7 +56,7 @@ button {
         position: absolute;
         top: 63%;
         left: 50%;
-        transform: translatex(-50%);
+        transform: translate(-50%);
 
         background-color: #AB4B32;
         color: white;
