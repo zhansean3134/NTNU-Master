@@ -94,3 +94,15 @@
 
     overflow: hidden;
 }
+
+/* 本部小地圖圖片 */
+#main-map-image {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transform: rotate(180deg);
+}
