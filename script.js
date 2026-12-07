@@ -3,7 +3,7 @@ function startIntro() {
         const videoScreen = document.getElementById("video-screen");
         const video = document.getElementById("intro-video");
         const sound = document.getElementById("click-sound");
-        sound.volume = 0.7;
+        sound.volume = 0.8;
 
         welcome.hidden = true;
         videoScreen.hidden = false;
@@ -18,7 +18,7 @@ function startIntro() {
                         console.log("影片播放失敗：", error);
                         alert("影片無法自動播放，請按影片上的播放鍵。");
                 });
-        },500);
+        },700);
 
     }
 
