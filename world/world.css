@@ -104,5 +104,5 @@
 
     object-fit: cover;
 
-    transform: rotate(180deg);
+    transform: none;
 }
