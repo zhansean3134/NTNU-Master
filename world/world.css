@@ -111,3 +111,30 @@
 
     transform: none;
 }
+
+/* =========================
+   玩家角色：大獅
+========================= */
+
+#world-player {
+    position: absolute;
+
+    width: 14%;
+    aspect-ratio: 300 / 205;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%, -50%);
+
+    background-image: url("../assets/images/lion-sprite.png");
+
+    background-repeat: no-repeat;
+    background-size: 400% 500%;
+
+    background-position: 0% 0%;
+
+    z-index: 10;
+
+    pointer-events: none;
+}
