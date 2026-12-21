@@ -356,7 +356,7 @@ player.style.backgroundPosition =
         sourceY >= 840 &&
         sourceY <= 960
     ) {
-        returnToWorld(526, 1538);
+        returnToWorld(700, 1538);
         return;
     }
 
