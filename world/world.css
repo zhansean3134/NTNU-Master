@@ -136,3 +136,33 @@
 
     pointer-events: none;
 }
+
+/* =========================
+   本部出口區域
+========================= */
+
+#main-exit {
+    position: absolute;
+
+    left: 732px;
+    top: 864px;
+
+    width: 223px;
+    height: 93px;
+
+    background-color: rgba(255, 215, 0, 0.4);
+    border: 3px solid #ffcc00;
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #222;
+    font-size: 24px;
+    font-weight: bold;
+
+    z-index: 5;
+
+    pointer-events: none;
+}
