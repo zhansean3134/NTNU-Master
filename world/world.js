@@ -906,14 +906,10 @@ function updatePlayer(timestamp) {
 
     const moveDistanceY = moveY * speed * deltaTime;
 
-// =========================
-// 圖書館入口切換判定
-// =========================
-
-if (moveDistanceY > 0) {
+// 圖書館入口：由下往上進入
+if (moveDistanceY < 0) {
 
     const candidateX = playerX + moveDistanceX;
-
     const candidateFootX = toSourceX(candidateX, width);
 
     const candidateFootY = toSourceY(
@@ -921,19 +917,15 @@ if (moveDistanceY > 0) {
         height
     );
 
-    // 圖書館入口：Y=503
     if (
-        sourceFootY < 503 &&
-        candidateFootY >= 503 &&
+        sourceFootY > 503 &&
+        candidateFootY <= 503 &&
         candidateFootX >= 408 &&
         candidateFootX <= 568
     ) {
-
         enterLibraryMap();
-
         return;
     }
-
 }
 
 // =========================

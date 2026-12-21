@@ -212,14 +212,15 @@
    圖書館出口區域
 ========================= */
 
+/* 圖書館出口區域 */
 #library-exit {
     position: absolute;
 
     left: 589px;
     top: 670px;
 
-    width: 206px;
-    height: 85px;
+    width: 207px;
+    height: 86px;
 
     box-sizing: border-box;
 
