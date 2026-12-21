@@ -141,17 +141,16 @@ function drawLion() {
         return;
     }
 
-    // 蹲低時使用蹲低圖片
-if (lion.isCrouching) {
+    if (lion.isCrouching) {
 
     if (lionCrouchImage.complete && lionCrouchImage.naturalWidth > 0) {
 
         dinosaurCtx.drawImage(
             lionCrouchImage,
-            lion.x,
-            lion.y + 35,
-            lion.width,
-            65
+            lion.x + 10,
+            lion.y + 34,
+            80,
+            62
         );
 
     }
