@@ -240,3 +240,71 @@
 
     pointer-events: none;
 }
+
+/* =========================
+   公館小地圖畫面
+========================= */
+
+#gongguan-map-screen {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    background-color: #bab9b9;
+}
+
+/* 公館地圖容器 */
+#gongguan-map-container {
+    position: relative;
+
+    width: min(100vw, 177.708vh);
+    aspect-ratio: 1706 / 960;
+
+    overflow: hidden;
+}
+
+/* 公館地圖圖片 */
+#gongguan-map-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+/* 公館出口區域 */
+#gongguan-exit {
+    position: absolute;
+
+    left: 666px;
+    top: 840px;
+
+    width: 307px;
+    height: 120px;
+
+    box-sizing: border-box;
+
+    background-color: rgba(255, 215, 0, 0.4);
+    border: 3px solid #ffcc00;
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #222;
+    font-size: 24px;
+    font-weight: bold;
+
+    z-index: 5;
+
+    pointer-events: none;
+}
