@@ -321,7 +321,29 @@ function updateGongguanPlayer(timestamp) {
     player.style.top = playerY + "px";
 
     // 更新角色動畫
-    updatePlayerAnimation(deltaTime);
+    // 精靈圖動畫
+const directionRows = {
+    idle: 0,
+    left: 1,
+    right: 2,
+    up: 3,
+    down: 4
+};
+
+animationTime += deltaTime;
+
+const row = hasInput
+    ? directionRows[playerDirection]
+    : directionRows.idle;
+
+const frameSpeed = hasInput ? 0.13 : 0.2;
+
+const frame = Math.floor(
+    animationTime / frameSpeed
+) % 4;
+
+player.style.backgroundPosition =
+    `${frame * 100 / 3}% ${row * 100 / 4}%`;
 
     // 公館出口判定
     const sourceX = playerX / width * 1706;
