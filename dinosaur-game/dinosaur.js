@@ -85,6 +85,10 @@ dinosaurStartButton.addEventListener("click", function () {
 const lionRunImage = new Image();
 
 lionRunImage.src = "assets/images/dinosaur-game/lion-run-sheet.png";
+// 大獅跳躍圖片
+const lionJumpImage = new Image();
+
+lionJumpImage.src = "assets/images/dinosaur-game/lion-jump.png";
 
 let lionFrame = 0;
 let lionFrameTimer = 0;
@@ -95,7 +99,17 @@ const lion = {
     x: 120,
     y: 340,
     width: 100,
-    height: 100
+    height: 100,
+
+    groundY: 340,
+
+    velocityY: 0,
+
+    gravity: 0.7,
+
+    jumpPower: -15,
+
+    isJumping: false
 };
 
 
@@ -105,6 +119,28 @@ const lion = {
 
 function drawLion() {
 
+    // 跳躍時使用跳躍圖片
+    if (lion.isJumping) {
+
+        if (
+            lionJumpImage.complete &&
+            lionJumpImage.naturalWidth > 0
+        ) {
+
+            dinosaurCtx.drawImage(
+                lionJumpImage,
+                lion.x,
+                lion.y,
+                lion.width,
+                lion.height
+            );
+
+        }
+
+        return;
+    }
+
+    // 奔跑時使用四格精靈圖
     if (!lionRunImage.complete || lionRunImage.naturalWidth === 0) {
         return;
     }
@@ -145,6 +181,52 @@ function updateLionAnimation() {
 }
 
 // =========================
+// 大獅跳躍更新
+// =========================
+
+function updateLionJump() {
+
+    if (!lion.isJumping) {
+        return;
+    }
+
+    // 重力影響
+    lion.velocityY += lion.gravity;
+
+    // 更新垂直位置
+    lion.y += lion.velocityY;
+
+    // 回到地面
+    if (lion.y >= lion.groundY) {
+
+        lion.y = lion.groundY;
+
+        lion.velocityY = 0;
+
+        lion.isJumping = false;
+
+    }
+
+}
+
+
+// =========================
+// 執行跳躍
+// =========================
+
+function lionJump() {
+
+    if (lion.isJumping) {
+        return;
+    }
+
+    lion.isJumping = true;
+
+    lion.velocityY = lion.jumpPower;
+
+}
+
+// =========================
 // 遊戲動畫循環
 // =========================
 
@@ -158,7 +240,32 @@ function dinosaurGameLoop() {
     // 更新大獅動畫
     updateLionAnimation();
 
+    // 更新大獅跳躍
+    updateLionJump();
+
     // 持續執行下一幀
     dinosaurAnimationId = requestAnimationFrame(dinosaurGameLoop);
 
 }
+
+// =========================
+// 鍵盤控制
+// =========================
+
+document.addEventListener("keydown", function(event) {
+
+    if (dinosaurScreen.hidden) {
+        return;
+    }
+
+    if (event.code === "Space" || event.code === "ArrowUp") {
+
+        event.preventDefault();
+
+        if (dinosaurStartPanel.style.display === "none") {
+            lionJump();
+        }
+
+    }
+
+});
