@@ -356,7 +356,7 @@ player.style.backgroundPosition =
         sourceY >= 840 &&
         sourceY <= 960
     ) {
-        returnToWorld(376);
+        returnToWorld(376, 1538);
         return;
     }
 
@@ -367,7 +367,7 @@ player.style.backgroundPosition =
 // 返回大世界
 // =========================
 
-function returnToWorld(returnY = 670) {
+function returnToWorld(returnY = 670, returnX = 550){
 
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
@@ -401,7 +401,7 @@ worldScreen.hidden = false;
     const playerHeight = player.offsetHeight;
     const footOffset = playerHeight * 0.35;
 
-    playerX = 550 / MAP_SOURCE_WIDTH * worldWidth;
+   playerX = returnX / MAP_SOURCE_WIDTH * worldWidth;
 
     // 腳底中心放在 Y=670，位於原本 Y=656 邊界下方
     playerY =
