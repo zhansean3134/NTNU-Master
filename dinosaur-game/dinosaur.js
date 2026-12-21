@@ -334,6 +334,10 @@ function updateLionJump() {
 
 function updateObstacles(deltaTime) {
     obstacleSpawnTimer += deltaTime;
+    console.log(
+    "計時器：", obstacleSpawnTimer,
+    "生成門檻：", obstacleNextSpawn
+);
 
     if (obstacleSpawnTimer >= obstacleNextSpawn) {
         spawnObstacle();
