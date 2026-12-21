@@ -1080,8 +1080,8 @@ if (moveDistanceY < 0) {
     );
 
     if (
-        sourceFootY > 376 &&
-        candidateFootY <= 376 &&
+        sourceFootY > 426 &&
+        candidateFootY <= 426 &&
         candidateFootX >= 1453 &&
         candidateFootX <= 1623
     ) {
