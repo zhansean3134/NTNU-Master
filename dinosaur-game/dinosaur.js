@@ -142,21 +142,22 @@ function drawLion() {
     }
 
     // 蹲低時使用蹲低圖片
-    if (lion.isCrouching) {
+if (lion.isCrouching) {
 
-        if (lionCrouchImage.complete && lionCrouchImage.naturalWidth > 0) {
-            dinosaurCtx.drawImage(
-                lionCrouchImage,
-                lion.x,
-                lion.y,
-                lion.width,
-                lion.height
-            );
-        }
+    if (lionCrouchImage.complete && lionCrouchImage.naturalWidth > 0) {
 
-        return;
+        dinosaurCtx.drawImage(
+            lionCrouchImage,
+            lion.x,
+            lion.y + 25,
+            lion.width,
+            75
+        );
+
     }
 
+    return;
+}
     // 一般奔跑動畫
     if (!lionRunImage.complete || lionRunImage.naturalWidth === 0) {
         return;
