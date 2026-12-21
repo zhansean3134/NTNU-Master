@@ -336,7 +336,7 @@ const row = moving
     ? directionRows[playerDirection]
     : directionRows.idle;
 
-const frameSpeed = hasInput ? 0.13 : 0.2;
+const frameSpeed = moving ? 0.13 : 0.2;
 
 const frame = Math.floor(
     animationTime / frameSpeed
