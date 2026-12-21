@@ -660,4 +660,3 @@ function updatePlayer(timestamp) {
     worldAnimationId = requestAnimationFrame(updatePlayer);
 
 }
-```
