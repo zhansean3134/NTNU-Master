@@ -110,6 +110,46 @@ function initWorld() {
 
 }
 
+// =========================
+// 進入本部地圖
+// =========================
+
+function enterMainMap() {
+
+    const worldScreen = document.getElementById("world-screen");
+    const mainMapScreen = document.getElementById("main-map-screen");
+    const mainContainer = document.getElementById("main-map-container");
+
+    if (!worldScreen || !mainMapScreen || !mainContainer || !player) {
+        return;
+    }
+
+    // 停止大世界動畫
+    if (worldAnimationId !== null) {
+        cancelAnimationFrame(worldAnimationId);
+        worldAnimationId = null;
+    }
+
+    // 將同一個大獅移至本部地圖
+    mainContainer.appendChild(player);
+
+    // 顯示本部、隱藏大世界
+    worldScreen.hidden = true;
+    mainMapScreen.hidden = false;
+
+    // 本部地圖出生位置：原始圖片座標 (857, 804)
+    playerX = 857 / 1706 * mainContainer.clientWidth;
+    playerY = 804 / 960 * mainContainer.clientHeight;
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 重置移動狀態
+    pressedKeys = {};
+    playerMoving = false;
+
+    console.log("成功進入師大本部！");
+}
 
 // =========================
 // 建立開發中提示
@@ -460,6 +500,37 @@ function updatePlayer(timestamp) {
     const moveDistanceX = moveX * speed * deltaTime;
 
     const moveDistanceY = moveY * speed * deltaTime;
+
+    // =========================
+// 本部入口切換判定
+// =========================
+
+// 只允許由上往下進入
+if (moveDistanceY > 0) {
+
+    const candidateX = playerX + moveDistanceX;
+
+    const candidateFootX = toSourceX(candidateX, width);
+
+    const candidateFootY = toSourceY(
+        playerY + moveDistanceY + footOffset,
+        height
+    );
+
+    // 大獅腳底中心跨越 Y=718
+    if (
+        sourceFootY < 718 &&
+        candidateFootY >= 718 &&
+        candidateFootX >= 394 &&
+        candidateFootX <= 590
+    ) {
+
+        enterMainMap();
+
+        return;
+    }
+
+}
 
 
     let nextX = playerX;
