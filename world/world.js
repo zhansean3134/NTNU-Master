@@ -332,7 +332,7 @@ const directionRows = {
 
 animationTime += deltaTime;
 
-const row = hasInput
+const row = moving
     ? directionRows[playerDirection]
     : directionRows.idle;
 
