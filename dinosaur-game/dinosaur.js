@@ -149,9 +149,9 @@ if (lion.isCrouching) {
         dinosaurCtx.drawImage(
             lionCrouchImage,
             lion.x,
-            lion.y + 25,
+            lion.y + 35,
             lion.width,
-            75
+            65
         );
 
     }
