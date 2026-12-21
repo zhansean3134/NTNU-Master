@@ -148,7 +148,118 @@ function enterMainMap() {
     pressedKeys = {};
     playerMoving = false;
 
+    // 啟動本部地圖移動
+lastFrameTime = 0;
+animationTime = 0;
+
+worldAnimationId = requestAnimationFrame(updateMainPlayer);
+
     console.log("成功進入師大本部！");
+}
+
+// =========================
+// 本部地圖玩家移動
+// =========================
+
+function updateMainPlayer(timestamp) {
+
+    if (!player) return;
+
+    const container = document.getElementById("main-map-container");
+
+    if (!container) return;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if (lastFrameTime === 0) {
+        lastFrameTime = timestamp;
+    }
+
+    const deltaTime = Math.min(
+        (timestamp - lastFrameTime) / 1000,
+        0.05
+    );
+
+    lastFrameTime = timestamp;
+
+    const speed = 220;
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (pressedKeys["ArrowLeft"]) moveX -= 1;
+    if (pressedKeys["ArrowRight"]) moveX += 1;
+    if (pressedKeys["ArrowUp"]) moveY -= 1;
+    if (pressedKeys["ArrowDown"]) moveY += 1;
+
+    const hasInput = moveX !== 0 || moveY !== 0;
+
+    if (hasInput) {
+
+        if (moveX < 0) {
+            playerDirection = "left";
+        } else if (moveX > 0) {
+            playerDirection = "right";
+        } else if (moveY < 0) {
+            playerDirection = "up";
+        } else {
+            playerDirection = "down";
+        }
+
+        const length = Math.hypot(moveX, moveY);
+
+        moveX /= length;
+        moveY /= length;
+    }
+
+    // 計算新位置
+    playerX += moveX * speed * deltaTime;
+    playerY += moveY * speed * deltaTime;
+
+    // 限制在地圖範圍內
+    const playerWidth = player.offsetWidth;
+    const playerHeight = player.offsetHeight;
+
+    playerX = Math.max(
+        playerWidth / 2,
+        Math.min(width - playerWidth / 2, playerX)
+    );
+
+    playerY = Math.max(
+        playerHeight / 2,
+        Math.min(height - playerHeight / 2, playerY)
+    );
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 精靈圖動畫
+    const directionRows = {
+        idle: 0,
+        left: 1,
+        right: 2,
+        up: 3,
+        down: 4
+    };
+
+    animationTime += deltaTime;
+
+    const row = hasInput
+        ? directionRows[playerDirection]
+        : directionRows.idle;
+
+    const frameSpeed = hasInput ? 0.13 : 0.2;
+
+    const frame = Math.floor(
+        animationTime / frameSpeed
+    ) % 4;
+
+    player.style.backgroundPosition =
+        `${frame * 100 / 3}% ${row * 100 / 4}%`;
+
+    // 下一幀
+    worldAnimationId = requestAnimationFrame(updateMainPlayer);
 }
 
 // =========================
@@ -234,8 +345,12 @@ function showDevelopmentMessage() {
 document.addEventListener("keydown", function(event) {
 
     const worldScreen = document.getElementById("world-screen");
+    const mainMapScreen = document.getElementById("main-map-screen");
 
-    if (!worldScreen || worldScreen.hidden) return;
+    if (
+        (!worldScreen || worldScreen.hidden) &&
+        (!mainMapScreen || mainMapScreen.hidden)
+    ) return;
 
     const keys = [
         "ArrowUp",
