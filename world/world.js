@@ -1,7 +1,8 @@
 // =========================
 // 大世界地圖與玩家系統
 // =========================
-
+// 地圖切換出口冷卻
+let exitCooldownUntil = 0;
 let player = null;
 
 let playerX = 0;
@@ -147,6 +148,8 @@ function enterMainMap() {
     // 重置移動狀態
     pressedKeys = {};
     playerMoving = false;
+    // 進入本部後，1 秒內不檢查出口
+    exitCooldownUntil = performance.now() + 1000;
 
     // 啟動本部地圖移動
 lastFrameTime = 0;
@@ -297,12 +300,12 @@ const nextSourceX = nextX / width * 1706;
 // =========================
 
 if (
+    performance.now() >= exitCooldownUntil &&
     nextSourceX >= 732 &&
     nextSourceX <= 955 &&
     nextSourceY >= 864 &&
     nextSourceY <= 957
 ) {
-
     console.log("大獅進入本部出口！");
 
     returnToWorld();
