@@ -333,34 +333,21 @@ function updateLionJump() {
 // =========================
 
 function updateObstacles(deltaTime) {
-
-    console.log("updateObstacles 正在執行");
-    // 生成計時
     obstacleSpawnTimer += deltaTime;
-ㄋ
+
     if (obstacleSpawnTimer >= obstacleNextSpawn) {
-
         spawnObstacle();
-
         obstacleSpawnTimer = 0;
-
-        // 隨機生成間隔
         obstacleNextSpawn = 1.5 + Math.random() * 1.5;
-
     }
 
-    // 障礙物向左移動
     obstacles.forEach(obstacle => {
-
         obstacle.x -= obstacleSpeed * deltaTime;
-
     });
 
-    // 移除離開畫面的障礙物
     obstacles = obstacles.filter(obstacle => {
         return obstacle.x + obstacle.width > 0;
     });
-
 }
 
 
