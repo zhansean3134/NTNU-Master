@@ -55,6 +55,7 @@ function drawDinosaurScene() {
         200
     );
 
+    drawObstacles();
     drawLion();
 }
 
@@ -68,6 +69,14 @@ dinosaurStartButton.addEventListener("click", function () {
     dinosaurStartPanel.style.display = "none";
 
     dinosaurDistanceText.textContent = "距離：0 / 4000";
+
+    obstacles = [];
+
+    obstacleSpawnTimer = 0;
+
+    obstacleNextSpawn = 1.5;
+
+    dinosaurLastTime = 0;
 
     // 開始遊戲動畫
     if (dinosaurAnimationId !== null) {
@@ -117,6 +126,45 @@ const lion = {
     isJumping: false,
     isCrouching: false
 };
+
+// =========================
+// 障礙物系統
+// =========================
+
+let obstacles = [];
+
+const obstacleTypes = [
+    "通識",
+    "系必修",
+    "系選修"
+];
+
+const obstacleSpeed = 50;
+
+let obstacleSpawnTimer = 0;
+
+let obstacleNextSpawn = 1.5;
+
+
+// 產生障礙物
+function spawnObstacle() {
+
+    const text = obstacleTypes[
+        Math.floor(Math.random() * obstacleTypes.length)
+    ];
+
+    const width = text.length * 32 + 16;
+    const height = 100;
+
+    obstacles.push({
+        x: 960,
+        y: 440 - height,
+        width: width,
+        height: height,
+        text: text
+    });
+
+}
 
 
 // =========================
@@ -178,6 +226,48 @@ function drawLion() {
 
 }
 
+// =========================
+// 繪製障礙物
+// =========================
+
+function drawObstacles() {
+
+    obstacles.forEach(obstacle => {
+
+        // 障礙物外框
+        dinosaurCtx.fillStyle = "#455a64";
+
+        dinosaurCtx.fillRect(
+            obstacle.x,
+            obstacle.y,
+            obstacle.width,
+            obstacle.height
+        );
+
+        // 文字
+        dinosaurCtx.fillStyle = "#ffffff";
+
+        dinosaurCtx.font = "bold 24px sans-serif";
+
+        dinosaurCtx.textAlign = "center";
+        dinosaurCtx.textBaseline = "middle";
+
+        const characters = [...obstacle.text];
+
+        characters.forEach((character, index) => {
+
+            dinosaurCtx.fillText(
+                character,
+                obstacle.x + obstacle.width / 2,
+                obstacle.y + 25 + index * 28
+            );
+
+        });
+
+    });
+
+}
+
 
 // =========================
 // 更新奔跑動畫
@@ -226,6 +316,40 @@ function updateLionJump() {
 
 }
 
+// =========================
+// 更新障礙物
+// =========================
+
+function updateObstacles(deltaTime) {
+
+    // 生成計時
+    obstacleSpawnTimer += deltaTime;
+
+    if (obstacleSpawnTimer >= obstacleNextSpawn) {
+
+        spawnObstacle();
+
+        obstacleSpawnTimer = 0;
+
+        // 隨機生成間隔
+        obstacleNextSpawn = 1.5 + Math.random() * 1.5;
+
+    }
+
+    // 障礙物向左移動
+    obstacles.forEach(obstacle => {
+
+        obstacle.x -= obstacleSpeed * deltaTime;
+
+    });
+
+    // 移除離開畫面的障礙物
+    obstacles = obstacles.filter(obstacle => {
+        return obstacle.x + obstacle.width > 0;
+    });
+
+}
+
 
 // =========================
 // 執行跳躍
@@ -248,19 +372,29 @@ function lionJump() {
 // =========================
 
 let dinosaurAnimationId = null;
+let dinosaurLastTime = 0;
 
-function dinosaurGameLoop() {
+function dinosaurGameLoop(timestamp) {
 
-    // 清除並重新繪製遊戲畫面
+    if (!dinosaurLastTime) {
+        dinosaurLastTime = timestamp;
+    }
+
+    let deltaTime = (timestamp - dinosaurLastTime) / 1000;
+
+    // 避免切換視窗後時間差過大
+    deltaTime = Math.min(deltaTime, 0.05);
+
+    dinosaurLastTime = timestamp;
+
     drawDinosaurScene();
 
-    // 更新大獅動畫
     updateLionAnimation();
 
-    // 更新大獅跳躍
     updateLionJump();
 
-    // 持續執行下一幀
+    updateObstacles(deltaTime);
+
     dinosaurAnimationId = requestAnimationFrame(dinosaurGameLoop);
 
 }
