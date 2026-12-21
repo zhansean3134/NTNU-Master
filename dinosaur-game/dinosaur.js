@@ -107,7 +107,7 @@ const lion = {
 
     gravity: 0.45,
 
-    jumpPower: -13,
+    jumpPower: -8,
 
     isJumping: false
 };
