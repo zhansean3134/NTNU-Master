@@ -91,27 +91,25 @@
 }
 
 /* 本部小地圖裁切容器 */
+/* 本部小地圖容器 */
 #main-map-container {
     position: relative;
 
-    width: 100%;
-    height: 100%;
+    width: min(100vw, 177.708vh);
+    aspect-ratio: 1706 / 960;
 
     overflow: hidden;
 }
 
 /* 本部小地圖圖片 */
 #main-map-image {
-    position: absolute;
+    display: block;
 
     width: 100%;
     height: 100%;
 
-    object-fit: cover;
-
-    transform: none;
+    object-fit: contain;
 }
-
 /* =========================
    玩家角色：大獅
 ========================= */
