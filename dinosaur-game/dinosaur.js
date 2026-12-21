@@ -72,9 +72,9 @@ dinosaurStartButton.addEventListener("click", function () {
 
     obstacles = [];
 
-    obstacleSpawnTimer = 0;
+obstacleSpawnTimer = obstacleNextSpawn;
 
-    obstacleNextSpawn = 1.5;
+obstacleNextSpawn = 1.5;
 
     dinosaurLastTime = 0;
 
@@ -157,7 +157,7 @@ function spawnObstacle() {
     const height = 100;
 
     obstacles.push({
-        x: 960,
+        x: 850,
         y: 440 - height,
         width: width,
         height: height,
