@@ -195,7 +195,7 @@ function returnToWorld() {
     const playerHeight = player.offsetHeight;
     const footOffset = playerHeight * 0.35;
 
-    playerX = 843.5 / MAP_SOURCE_WIDTH * worldWidth;
+    playerX = 750 / MAP_SOURCE_WIDTH * worldWidth;
 
     // 腳底中心放在 Y=670，位於原本 Y=656 邊界下方
     playerY =
