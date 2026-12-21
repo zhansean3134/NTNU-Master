@@ -161,18 +161,69 @@ worldAnimationId = requestAnimationFrame(updateMainPlayer);
 }
 
 // =========================
+// 進入圖書館
+// =========================
+
+function enterLibraryMap() {
+
+    const worldScreen = document.getElementById("world-screen");
+    const libraryScreen = document.getElementById("library-map-screen");
+    const libraryContainer = document.getElementById("library-map-container");
+
+    if (!worldScreen || !libraryScreen || !libraryContainer || !player) {
+        return;
+    }
+
+    // 停止大世界動畫
+    if (worldAnimationId !== null) {
+        cancelAnimationFrame(worldAnimationId);
+        worldAnimationId = null;
+    }
+
+    // 移動大獅
+    libraryContainer.appendChild(player);
+
+    // 切換畫面
+    worldScreen.hidden = true;
+    libraryScreen.hidden = false;
+
+    // 出生位置 (686, 484)
+    playerX = 686 / 1344 * libraryContainer.clientWidth;
+    playerY = 484 / 756 * libraryContainer.clientHeight;
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 重置狀態
+    pressedKeys = {};
+    playerMoving = false;
+
+    // 1 秒出口冷卻
+    exitCooldownUntil = performance.now() + 1000;
+
+    lastFrameTime = 0;
+    animationTime = 0;
+
+    // 啟動圖書館移動
+    worldAnimationId = requestAnimationFrame(updateLibraryPlayer);
+
+    console.log("成功進入圖書館！");
+}
+
+// =========================
 // 返回大世界
 // =========================
 
-function returnToWorld() {
+function returnToWorld(returnY = 670) {
 
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
+    const libraryScreen = document.getElementById("library-map-screen");
 
     const worldContainer = document.getElementById("world-map-container");
 
-    if (!worldScreen || !mainMapScreen || !worldContainer || !player) {
-        return;
+   if (!worldScreen || !mainMapScreen || !libraryScreen || !worldContainer || !player) {
+    return;
     }
 
     // 停止本部地圖動畫
@@ -186,8 +237,8 @@ function returnToWorld() {
 
     // 顯示大世界，隱藏本部
     mainMapScreen.hidden = true;
+    libraryScreen.hidden = true;
     worldScreen.hidden = false;
-
     // 返回位置：大世界原始地圖座標
     const worldWidth = worldContainer.clientWidth;
     const worldHeight = worldContainer.clientHeight;
@@ -199,7 +250,7 @@ function returnToWorld() {
 
     // 腳底中心放在 Y=670，位於原本 Y=656 邊界下方
     playerY =
-        670 / MAP_SOURCE_HEIGHT * worldHeight - footOffset;
+    returnY / MAP_SOURCE_HEIGHT * worldHeight - footOffset;
 
     player.style.left = playerX + "px";
     player.style.top = playerY + "px";
@@ -363,6 +414,143 @@ playerY = nextY;
 }
 
 // =========================
+// 圖書館玩家移動
+// =========================
+
+function updateLibraryPlayer(timestamp) {
+
+    if (!player) return;
+
+    const container = document.getElementById("library-map-container");
+
+    if (!container) return;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if (lastFrameTime === 0) {
+        lastFrameTime = timestamp;
+    }
+
+    const deltaTime = Math.min(
+        (timestamp - lastFrameTime) / 1000,
+        0.05
+    );
+
+    lastFrameTime = timestamp;
+
+    const speed = 220;
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (pressedKeys["ArrowLeft"]) moveX -= 1;
+    if (pressedKeys["ArrowRight"]) moveX += 1;
+    if (pressedKeys["ArrowUp"]) moveY -= 1;
+    if (pressedKeys["ArrowDown"]) moveY += 1;
+
+    const hasInput = moveX !== 0 || moveY !== 0;
+
+    if (hasInput) {
+
+        if (moveX < 0) {
+            playerDirection = "left";
+        } else if (moveX > 0) {
+            playerDirection = "right";
+        } else if (moveY < 0) {
+            playerDirection = "up";
+        } else {
+            playerDirection = "down";
+        }
+
+        const length = Math.hypot(moveX, moveY);
+
+        moveX /= length;
+        moveY /= length;
+    }
+
+    // 計算新位置
+    const nextX = playerX + moveX * speed * deltaTime;
+    const nextY = playerY + moveY * speed * deltaTime;
+
+    // 玩家腳底中心
+    const footOffset = player.offsetHeight * 0.35;
+
+    // 轉換成圖書館原始圖片座標
+    const nextSourceX = nextX / width * 1344;
+
+    const nextSourceY =
+        (nextY + footOffset) / height * 756;
+
+    // =========================
+    // 圖書館出口判定
+    // =========================
+
+    if (
+        performance.now() >= exitCooldownUntil &&
+        nextSourceX >= 589 &&
+        nextSourceX <= 795 &&
+        nextSourceY >= 670 &&
+        nextSourceY <= 755
+    ) {
+
+        console.log("大獅進入圖書館出口！");
+
+        returnToWorld(503);
+
+        return;
+    }
+
+    // 更新位置
+    playerX = nextX;
+    playerY = nextY;
+
+    // 地圖邊界
+    const playerWidth = player.offsetWidth;
+    const playerHeight = player.offsetHeight;
+
+    playerX = Math.max(
+        playerWidth / 2,
+        Math.min(width - playerWidth / 2, playerX)
+    );
+
+    playerY = Math.max(
+        playerHeight / 2,
+        Math.min(height - playerHeight / 2, playerY)
+    );
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 精靈圖動畫
+    const directionRows = {
+        idle: 0,
+        left: 1,
+        right: 2,
+        up: 3,
+        down: 4
+    };
+
+    animationTime += deltaTime;
+
+    const row = hasInput
+        ? directionRows[playerDirection]
+        : directionRows.idle;
+
+    const frameSpeed = hasInput ? 0.13 : 0.2;
+
+    const frame = Math.floor(
+        animationTime / frameSpeed
+    ) % 4;
+
+    player.style.backgroundPosition =
+        `${frame * 100 / 3}% ${row * 100 / 4}%`;
+
+    // 下一幀
+    worldAnimationId = requestAnimationFrame(updateLibraryPlayer);
+}
+
+// =========================
 // 建立開發中提示
 // =========================
 
@@ -446,10 +634,12 @@ document.addEventListener("keydown", function(event) {
 
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
+    const libraryScreen = document.getElementById("library-map-screen");
 
     if (
         (!worldScreen || worldScreen.hidden) &&
-        (!mainMapScreen || mainMapScreen.hidden)
+        (!mainMapScreen || mainMapScreen.hidden) &&
+        (!libraryScreen || libraryScreen.hidden)
     ) return;
 
     const keys = [
@@ -716,7 +906,37 @@ function updatePlayer(timestamp) {
 
     const moveDistanceY = moveY * speed * deltaTime;
 
-    // =========================
+// =========================
+// 圖書館入口切換判定
+// =========================
+
+if (moveDistanceY > 0) {
+
+    const candidateX = playerX + moveDistanceX;
+
+    const candidateFootX = toSourceX(candidateX, width);
+
+    const candidateFootY = toSourceY(
+        playerY + moveDistanceY + footOffset,
+        height
+    );
+
+    // 圖書館入口：Y=503
+    if (
+        sourceFootY < 503 &&
+        candidateFootY >= 503 &&
+        candidateFootX >= 408 &&
+        candidateFootX <= 568
+    ) {
+
+        enterLibraryMap();
+
+        return;
+    }
+
+}
+
+// =========================
 // 本部入口切換判定
 // =========================
 

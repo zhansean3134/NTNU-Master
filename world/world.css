@@ -166,3 +166,76 @@
 
     pointer-events: none;
 }
+
+/* =========================
+   圖書館小地圖畫面
+========================= */
+
+#library-map-screen {
+    position: fixed;
+    inset: 0;
+
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+    background-color: #bab9b9;
+}
+
+/* 圖書館地圖容器 */
+
+#library-map-container {
+    position: relative;
+
+    width: min(100vw, 177.777vh);
+    aspect-ratio: 1344 / 756;
+
+    overflow: hidden;
+}
+
+/* 圖書館地圖圖片 */
+
+#library-map-image {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+}
+
+/* =========================
+   圖書館出口區域
+========================= */
+
+#library-exit {
+    position: absolute;
+
+    left: 589px;
+    top: 670px;
+
+    width: 206px;
+    height: 85px;
+
+    box-sizing: border-box;
+
+    background-color: rgba(255, 215, 0, 0.4);
+    border: 3px solid #ffcc00;
+    border-radius: 8px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #222;
+    font-size: 24px;
+    font-weight: bold;
+
+    z-index: 5;
+
+    pointer-events: none;
+}
