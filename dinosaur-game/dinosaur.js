@@ -90,6 +90,11 @@ const lionJumpImage = new Image();
 
 lionJumpImage.src = "assets/images/dinosaur-game/lion-jump.png";
 
+// 大獅蹲低圖片
+const lionCrouchImage = new Image();
+
+lionCrouchImage.src = "assets/images/dinosaur-game/lion-crouch.png";
+
 let lionFrame = 0;
 let lionFrameTimer = 0;
 
@@ -107,9 +112,10 @@ const lion = {
 
     gravity: 0.35,
 
-    jumpPower: -13,
+    jumpPower: -12,
 
-    isJumping: false
+    isJumping: false,
+    isCrouching: false
 };
 
 
@@ -122,11 +128,7 @@ function drawLion() {
     // 跳躍時使用跳躍圖片
     if (lion.isJumping) {
 
-        if (
-            lionJumpImage.complete &&
-            lionJumpImage.naturalWidth > 0
-        ) {
-
+        if (lionJumpImage.complete && lionJumpImage.naturalWidth > 0) {
             dinosaurCtx.drawImage(
                 lionJumpImage,
                 lion.x,
@@ -134,13 +136,28 @@ function drawLion() {
                 lion.width,
                 lion.height
             );
-
         }
 
         return;
     }
 
-    // 奔跑時使用四格精靈圖
+    // 蹲低時使用蹲低圖片
+    if (lion.isCrouching) {
+
+        if (lionCrouchImage.complete && lionCrouchImage.naturalWidth > 0) {
+            dinosaurCtx.drawImage(
+                lionCrouchImage,
+                lion.x,
+                lion.y,
+                lion.width,
+                lion.height
+            );
+        }
+
+        return;
+    }
+
+    // 一般奔跑動畫
     if (!lionRunImage.complete || lionRunImage.naturalWidth === 0) {
         return;
     }
@@ -258,6 +275,7 @@ document.addEventListener("keydown", function(event) {
         return;
     }
 
+    // 空白鍵或上方向鍵：跳躍
     if (event.code === "Space" || event.code === "ArrowUp") {
 
         event.preventDefault();
@@ -265,6 +283,32 @@ document.addEventListener("keydown", function(event) {
         if (dinosaurStartPanel.style.display === "none") {
             lionJump();
         }
+
+    }
+
+    // 下方向鍵：蹲低
+    if (event.code === "ArrowDown") {
+
+        event.preventDefault();
+
+        if (
+            dinosaurStartPanel.style.display === "none" &&
+            !lion.isJumping
+        ) {
+            lion.isCrouching = true;
+        }
+
+    }
+
+});
+
+
+// 放開下方向鍵：恢復奔跑
+document.addEventListener("keyup", function(event) {
+
+    if (event.code === "ArrowDown") {
+
+        lion.isCrouching = false;
 
     }
 
