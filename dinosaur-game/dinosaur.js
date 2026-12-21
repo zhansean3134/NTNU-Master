@@ -84,12 +84,10 @@ dinosaurStartButton.addEventListener("click", function () {
 
 console.log("障礙物測試：", obstacles);
 
-obstacleSpawnTimer = obstacleNextSpawn;
-
+obstacles = [];
+obstacleSpawnTimer = 0;
 obstacleNextSpawn = 1.5;
-
-    dinosaurLastTime = 0;
-
+dinosaurLastTime = 0;
     // 開始遊戲動畫
     if (dinosaurAnimationId !== null) {
         cancelAnimationFrame(dinosaurAnimationId);
@@ -379,28 +377,26 @@ let dinosaurAnimationId = null;
 let dinosaurLastTime = 0;
 
 function dinosaurGameLoop(timestamp) {
-
-    if (!dinosaurLastTime) {
+    if (dinosaurLastTime === 0) {
         dinosaurLastTime = timestamp;
     }
 
     let deltaTime = (timestamp - dinosaurLastTime) / 1000;
 
-    // 避免切換視窗後時間差過大
-    deltaTime = Math.min(deltaTime, 0.05);
+    if (!Number.isFinite(deltaTime)) {
+        deltaTime = 0;
+    }
 
+    deltaTime = Math.min(deltaTime, 0.05);
     dinosaurLastTime = timestamp;
 
     drawDinosaurScene();
 
     updateLionAnimation();
-
     updateLionJump();
-
     updateObstacles(deltaTime);
 
     dinosaurAnimationId = requestAnimationFrame(dinosaurGameLoop);
-
 }
 
 // =========================
