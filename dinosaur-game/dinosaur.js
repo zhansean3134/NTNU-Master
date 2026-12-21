@@ -160,7 +160,7 @@ let obstacleNextSpawn = 1.5;
 
 // 產生障礙物
 function spawnObstacle() {
-
+    console.log("spawnObstacle 已執行");
     const text = obstacleTypes[
         Math.floor(Math.random() * obstacleTypes.length)
     ];
