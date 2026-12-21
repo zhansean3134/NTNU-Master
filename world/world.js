@@ -297,12 +297,13 @@ const nextSourceX = nextX / width * 1706;
 // =========================
 
 if (
-    moveY > 0 &&
-    oldSourceY < 957 &&
-    nextSourceY >= 957 &&
     nextSourceX >= 732 &&
-    nextSourceX <= 955
+    nextSourceX <= 955 &&
+    nextSourceY >= 864 &&
+    nextSourceY <= 957
 ) {
+
+    console.log("大獅進入本部出口！");
 
     returnToWorld();
 
