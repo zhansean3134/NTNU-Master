@@ -141,16 +141,16 @@ function drawLion() {
         return;
     }
 
-    if (lion.isCrouching) {
+   if (lion.isCrouching) {
 
     if (lionCrouchImage.complete && lionCrouchImage.naturalWidth > 0) {
 
         dinosaurCtx.drawImage(
             lionCrouchImage,
-            lion.x + 10,
-            lion.y + 34,
-            80,
-            62
+            lion.x + 15,
+            lion.y + 46,
+            70,
+            54
         );
 
     }
