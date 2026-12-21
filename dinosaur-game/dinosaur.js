@@ -134,7 +134,7 @@ function updateLionAnimation() {
 
     lionFrameTimer++;
 
-    if (lionFrameTimer >= 8) {
+    if (lionFrameTimer >= 16) {
 
         lionFrameTimer = 0;
 
