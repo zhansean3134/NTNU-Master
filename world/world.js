@@ -8,6 +8,7 @@ let playerX = 0;
 let playerY = 0;
 
 let playerDirection = "down";
+
 let playerMoving = false;
 
 let pressedKeys = {};
@@ -17,38 +18,53 @@ let animationTime = 0;
 
 let worldAnimationId = null;
 
-let collisionSoundPlaying = false;
+// 碰撞狀態
+let wallCollisionActive = false;
+let developmentCollisionActive = false;
+
+// 開發中提示計時器
+let developmentMessageTimer = null;
 
 
 // =========================
-// 大地圖碰撞邊界
-// 座標使用百分比
+// 原始地圖尺寸
 // =========================
 
-const worldWalls = [
+const MAP_SOURCE_WIDTH = 2050;
+const MAP_SOURCE_HEIGHT = 1158;
 
-    // 左右校區之間的垂直道路：左側邊界
-    [45.5, 0, 45.5, 45.5],
-    [45.5, 56.2, 45.5, 100],
 
-    // 左右校區之間的垂直道路：右側邊界
-    [51.4, 0, 51.4, 45.5],
-    [51.4, 56.2, 51.4, 100],
+// =========================
+// 碰撞線座標
+// 使用原始地圖像素
+// =========================
 
-    // 上方道路：圖書館校區下方
-    [0, 45.5, 19.8, 45.5],
-    [27.7, 45.5, 45.5, 45.5],
+const COLLISION_LINES = [
 
-    // 上方道路：公館校區下方
-    [51.4, 45.5, 71.0, 45.5],
-    [79.3, 45.5, 100, 45.5],
+    // 上方水平邊界
+    { x1: 5, y1: 528, x2: 375, y2: 528 },
+    { x1: 592, y1: 528, x2: 930, y2: 528 },
 
-    // 下方道路：本部上方
-    [0, 56.2, 19.1, 56.2],
-    [28.9, 56.2, 45.5, 56.2],
+    // 中央道路左側
+    { x1: 930, y1: 528, x2: 930, y2: 0 },
 
-    // 右下角：開發中區域
-    [51.4, 56.2, 100, 56.2]
+    // 中央道路右側
+    { x1: 1051, y1: 0, x2: 1051, y2: 528 },
+
+    // 上方右側邊界
+    { x1: 1051, y1: 528, x2: 1466, y2: 528 },
+    { x1: 1614, y1: 528, x2: 2047, y2: 528 },
+
+    // 下方右側邊界
+    { x1: 2047, y1: 656, x2: 1056, y2: 656 },
+
+    // 右下區域左側
+    { x1: 1056, y1: 656, x2: 1056, y2: 1158 },
+
+    // 下方中央邊界
+    { x1: 929, y1: 1158, x2: 929, y2: 656 },
+    { x1: 931, y1: 656, x2: 598, y2: 656 },
+    { x1: 364, y1: 656, x2: 0, y2: 656 }
 
 ];
 
@@ -67,6 +83,7 @@ function initWorld() {
 
     if (!container || !player) return;
 
+    // 玩家初始位置：地圖中央
     playerX = container.clientWidth / 2;
     playerY = container.clientHeight / 2;
 
@@ -75,8 +92,13 @@ function initWorld() {
 
     pressedKeys = {};
 
-    collisionSoundPlaying = false;
+    wallCollisionActive = false;
+    developmentCollisionActive = false;
 
+    // 建立開發中提示
+    createDevelopmentMessage();
+
+    // 避免重複啟動動畫
     if (worldAnimationId !== null) {
         cancelAnimationFrame(worldAnimationId);
     }
@@ -85,6 +107,83 @@ function initWorld() {
     animationTime = 0;
 
     worldAnimationId = requestAnimationFrame(updatePlayer);
+
+}
+
+
+// =========================
+// 建立開發中提示
+// =========================
+
+function createDevelopmentMessage() {
+
+    const worldScreen = document.getElementById("world-screen");
+
+    if (!worldScreen) return;
+
+    let message = document.getElementById("world-dev-message");
+
+    if (!message) {
+
+        message = document.createElement("div");
+
+        message.id = "world-dev-message";
+
+        message.textContent = "開發中";
+
+        message.style.position = "absolute";
+        message.style.left = "50%";
+        message.style.top = "50%";
+        message.style.transform = "translate(-50%, -50%)";
+
+        message.style.padding = "18px 45px";
+
+        message.style.backgroundColor = "rgba(0, 0, 0, 0.8)";
+        message.style.color = "#ffffff";
+
+        message.style.fontSize = "clamp(20px, 3vw, 36px)";
+        message.style.fontWeight = "bold";
+
+        message.style.borderRadius = "12px";
+
+        message.style.zIndex = "1000";
+
+        message.style.pointerEvents = "none";
+
+        message.style.display = "none";
+
+        worldScreen.appendChild(message);
+
+    }
+
+}
+
+
+// =========================
+// 顯示開發中提示
+// =========================
+
+function showDevelopmentMessage() {
+
+    const message = document.getElementById("world-dev-message");
+
+    if (!message) return;
+
+    message.style.display = "block";
+
+    // 清除之前的計時器
+    if (developmentMessageTimer !== null) {
+        clearTimeout(developmentMessageTimer);
+    }
+
+    developmentMessageTimer = setTimeout(function() {
+
+        message.style.display = "none";
+
+        developmentMessageTimer = null;
+
+    }, 2000);
+
 }
 
 
@@ -121,7 +220,7 @@ document.addEventListener("keyup", function(event) {
 });
 
 
-// 避免切換視窗後角色持續移動
+// 避免切換視窗後方向鍵卡住
 window.addEventListener("blur", function() {
 
     pressedKeys = {};
@@ -130,81 +229,51 @@ window.addEventListener("blur", function() {
 
 
 // =========================
-// 碰撞判斷
+// 座標轉換
+// CSS 座標轉原始地圖座標
 // =========================
 
-function checkCollision(oldX, oldY, newX, newY, width, height) {
+function toSourceX(x, width) {
 
-    // 角色腳底位置
-    const footY = newY + height * 0.35;
+    return x / width * MAP_SOURCE_WIDTH;
 
-    // 碰撞範圍
-    const radius = 10;
+}
 
-    for (const wall of worldWalls) {
 
-        const x1 = width * wall[0] / 100;
-        const y1 = height * wall[1] / 100;
+function toSourceY(y, height) {
 
-        const x2 = width * wall[2] / 100;
-        const y2 = height * wall[3] / 100;
+    return y / height * MAP_SOURCE_HEIGHT;
 
-        // 垂直邊界
-        if (x1 === x2) {
+}
 
-            if (
-                footY >= y1 - radius &&
-                footY <= y2 + radius
-            ) {
 
-                // 向右碰撞
-                if (
-                    oldX <= x1 - radius &&
-                    newX > x1 - radius
-                ) {
-                    return true;
-                }
+// =========================
+// 檢查水平碰撞線
+// =========================
 
-                // 向左碰撞
-                if (
-                    oldX >= x1 + radius &&
-                    newX < x1 + radius
-                ) {
-                    return true;
-                }
+function checkHorizontalCollision(oldY, newY, footX) {
 
-            }
+    for (const line of COLLISION_LINES) {
 
+        // 只處理水平線
+        if (line.y1 !== line.y2) continue;
+
+        const minX = Math.min(line.x1, line.x2);
+        const maxX = Math.max(line.x1, line.x2);
+
+        // 玩家腳底位置必須在線段範圍內
+        if (footX < minX || footX > maxX) continue;
+
+        const wallY = line.y1;
+
+        // 從上往下穿越
+        if (oldY < wallY && newY >= wallY) {
+            return true;
         }
 
-        // 水平邊界
-        if (y1 === y2) {
-
-            const footX = newX;
-
-            if (
-                footX >= x1 - radius &&
-                footX <= x2 + radius
-            ) {
-
-                // 向下碰撞
-                if (
-                    oldY + height * 0.35 <= y1 - radius &&
-                    newY + height * 0.35 > y1 - radius
-                ) {
-                    return true;
-                }
-
-                // 向上碰撞
-                if (
-                    oldY + height * 0.35 >= y1 + radius &&
-                    newY + height * 0.35 < y1 + radius
-                ) {
-                    return true;
-                }
-
-            }
-
+        // 從下往上穿越
+        if (oldY > wallY && newY <= wallY) {
+            return true;
         }
 
     }
@@ -215,7 +284,60 @@ function checkCollision(oldX, oldY, newX, newY, width, height) {
 
 
 // =========================
-// 碰撞音效
+// 檢查垂直碰撞線
+// =========================
+
+function checkVerticalCollision(oldX, newX, footY) {
+
+    for (const line of COLLISION_LINES) {
+
+        // 只處理垂直線
+        if (line.x1 !== line.x2) continue;
+
+        const minY = Math.min(line.y1, line.y2);
+        const maxY = Math.max(line.y1, line.y2);
+
+        // 玩家腳底位置必須在線段範圍內
+        if (footY < minY || footY > maxY) continue;
+
+        const wallX = line.x1;
+
+        // 從左往右穿越
+        if (oldX < wallX && newX >= wallX) {
+            return true;
+        }
+
+        // 從右往左穿越
+        if (oldX > wallX && newX <= wallX) {
+            return true;
+        }
+
+    }
+
+    return false;
+
+}
+
+
+// =========================
+// 檢查右下角開發中區域
+// =========================
+
+function checkDevelopmentArea(x, y) {
+
+    // 右下角白色區域
+    // 完全禁止進入
+
+    return (
+        x >= 1056 &&
+        y >= 656
+    );
+
+}
+
+
+// =========================
+// 播放碰撞音效
 // =========================
 
 function playCollisionSound() {
@@ -224,15 +346,12 @@ function playCollisionSound() {
 
     if (!sound) return;
 
-    // 每次接觸只播放一次
-    if (collisionSoundPlaying) return;
-
-    collisionSoundPlaying = true;
-
     sound.currentTime = 0;
 
-    sound.play().catch(error => {
-        console.log("碰撞音效播放失敗：", error);
+    sound.play().catch(function(error) {
+
+        console.log("碰撞音效播放失敗:", error);
+
     });
 
 }
@@ -248,6 +367,8 @@ function updatePlayer(timestamp) {
 
     const container = document.getElementById("world-map-container");
 
+    if (!container) return;
+
     const width = container.clientWidth;
     const height = container.clientHeight;
 
@@ -255,23 +376,43 @@ function updatePlayer(timestamp) {
         lastFrameTime = timestamp;
     }
 
-    const deltaTime = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+    const deltaTime = Math.min(
+        (timestamp - lastFrameTime) / 1000,
+        0.05
+    );
 
     lastFrameTime = timestamp;
 
+    // 移動速度
     const speed = 220;
 
     let moveX = 0;
     let moveY = 0;
 
-    if (pressedKeys["ArrowLeft"]) moveX -= 1;
-    if (pressedKeys["ArrowRight"]) moveX += 1;
-    if (pressedKeys["ArrowUp"]) moveY -= 1;
-    if (pressedKeys["ArrowDown"]) moveY += 1;
+    if (pressedKeys["ArrowLeft"]) {
+        moveX -= 1;
+    }
 
-    playerMoving = moveX !== 0 || moveY !== 0;
+    if (pressedKeys["ArrowRight"]) {
+        moveX += 1;
+    }
 
-    if (playerMoving) {
+    if (pressedKeys["ArrowUp"]) {
+        moveY -= 1;
+    }
+
+    if (pressedKeys["ArrowDown"]) {
+        moveY += 1;
+    }
+
+
+    // =========================
+    // 判斷角色方向
+    // =========================
+
+    const hasInput = moveX !== 0 || moveY !== 0;
+
+    if (hasInput) {
 
         if (moveX < 0) {
             playerDirection = "left";
@@ -283,89 +424,204 @@ function updatePlayer(timestamp) {
             playerDirection = "down";
         }
 
+        // 避免斜向移動速度比較快
         const length = Math.hypot(moveX, moveY);
 
         moveX /= length;
         moveY /= length;
 
-        const playerWidth = player.offsetWidth;
-        const playerHeight = player.offsetHeight;
+    }
 
-        let collided = false;
 
-        // 先計算水平移動
-        const nextX = playerX + moveX * speed * deltaTime;
+    // =========================
+    // 玩家腳底座標
+    // =========================
 
+    const playerHeight = player.offsetHeight;
+
+    // 以角色腳底中心作為碰撞判定點
+    const footOffset = playerHeight * 0.35;
+
+    const footX = playerX;
+
+    const footY = playerY + footOffset;
+
+
+    // 原始地圖座標
+    const sourceFootX = toSourceX(footX, width);
+
+    const sourceFootY = toSourceY(footY, height);
+
+
+    // =========================
+    // 計算移動距離
+    // =========================
+
+    const moveDistanceX = moveX * speed * deltaTime;
+
+    const moveDistanceY = moveY * speed * deltaTime;
+
+
+    let nextX = playerX;
+    let nextY = playerY;
+
+    let wallBlocked = false;
+    let developmentBlocked = false;
+
+
+    // =========================
+    // X 軸碰撞檢查
+    // =========================
+
+    if (moveDistanceX !== 0) {
+
+        const candidateX = playerX + moveDistanceX;
+
+        const candidateFootX = toSourceX(candidateX, width);
+
+        // 先檢查右下角開發中區域
         if (
-            !checkCollision(
-                playerX,
-                playerY,
-                nextX,
-                playerY,
-                width,
-                height
+            checkDevelopmentArea(candidateFootX, sourceFootY) &&
+            !checkDevelopmentArea(sourceFootX, sourceFootY)
+        ) {
+
+            developmentBlocked = true;
+
+        }
+
+        // 再檢查一般垂直碰撞線
+        else if (
+            checkVerticalCollision(
+                sourceFootX,
+                candidateFootX,
+                sourceFootY
             )
         ) {
 
-            playerX = nextX;
-
-        } else {
-
-            collided = true;
+            wallBlocked = true;
 
         }
 
-        // 再計算垂直移動
-        const nextY = playerY + moveY * speed * deltaTime;
+        else {
 
-        if (
-            !checkCollision(
-                playerX,
-                playerY,
-                playerX,
-                nextY,
-                width,
-                height
-            )
-        ) {
-
-            playerY = nextY;
-
-        } else {
-
-            collided = true;
+            nextX = candidateX;
 
         }
-
-        if (collided) {
-
-            playCollisionSound();
-
-        } else {
-
-            collisionSoundPlaying = false;
-
-        }
-
-        // 地圖外圍限制
-        playerX = Math.max(
-            playerWidth / 2,
-            Math.min(width - playerWidth / 2, playerX)
-        );
-
-        playerY = Math.max(
-            playerHeight / 2,
-            Math.min(height - playerHeight / 2, playerY)
-        );
-
-    } else {
-
-        collisionSoundPlaying = false;
 
     }
 
+
+    // =========================
+    // Y 軸碰撞檢查
+    // =========================
+
+    if (moveDistanceY !== 0) {
+
+        const candidateY = playerY + moveDistanceY;
+
+        const candidateFootY = toSourceY(
+            candidateY + footOffset,
+            height
+        );
+
+        // 先檢查右下角開發中區域
+        if (
+            checkDevelopmentArea(
+                toSourceX(nextX, width),
+                candidateFootY
+            ) &&
+            !checkDevelopmentArea(
+                toSourceX(nextX, width),
+                sourceFootY
+            )
+        ) {
+
+            developmentBlocked = true;
+
+        }
+
+        // 再檢查一般水平碰撞線
+        else if (
+            checkHorizontalCollision(
+                sourceFootY,
+                candidateFootY,
+                toSourceX(nextX, width)
+            )
+        ) {
+
+            wallBlocked = true;
+
+        }
+
+        else {
+
+            nextY = candidateY;
+
+        }
+
+    }
+
+
+    // =========================
+    // 碰撞狀態處理
+    // =========================
+
+    // 一般紅線碰撞音效
+    if (wallBlocked && !wallCollisionActive) {
+
+        playCollisionSound();
+
+    }
+
+    wallCollisionActive = wallBlocked;
+
+
+    // 右下角開發中提示
+    if (developmentBlocked && !developmentCollisionActive) {
+
+        showDevelopmentMessage();
+
+    }
+
+    developmentCollisionActive = developmentBlocked;
+
+
+    // =========================
+    // 更新玩家位置
+    // =========================
+
+    playerX = nextX;
+    playerY = nextY;
+
+
+    // 地圖邊界
+    const playerWidth = player.offsetWidth;
+
+    playerX = Math.max(
+        playerWidth / 2,
+        Math.min(width - playerWidth / 2, playerX)
+    );
+
+    playerY = Math.max(
+        playerHeight / 2,
+        Math.min(height - playerHeight / 2, playerY)
+    );
+
+
     player.style.left = playerX + "px";
     player.style.top = playerY + "px";
+
+
+    // =========================
+    // 判斷實際移動狀態
+    // =========================
+
+    playerMoving = (
+        Math.abs(nextX - (playerX - (nextX - playerX))) > 0
+    );
+
+    // 使用實際位移判斷是否播放走路動畫
+    playerMoving = hasInput && !wallBlocked && !developmentBlocked;
 
 
     // =========================
@@ -373,26 +629,35 @@ function updatePlayer(timestamp) {
     // =========================
 
     const directionRows = {
+
         idle: 0,
         left: 1,
         right: 2,
         up: 3,
         down: 4
+
     };
 
     const row = playerMoving
         ? directionRows[playerDirection]
         : directionRows.idle;
 
+
     animationTime += deltaTime;
 
     const frameSpeed = playerMoving ? 0.13 : 0.2;
 
-    const frame = Math.floor(animationTime / frameSpeed) % 4;
+    const frame = Math.floor(
+        animationTime / frameSpeed
+    ) % 4;
+
 
     player.style.backgroundPosition =
         `${frame * 100 / 3}% ${row * 100 / 4}%`;
 
+
+    // 下一幀
     worldAnimationId = requestAnimationFrame(updatePlayer);
 
 }
+```
