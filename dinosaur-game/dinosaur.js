@@ -55,6 +55,7 @@ function drawDinosaurScene() {
         200
     );
 
+    drawLion();
 }
 
 
@@ -68,6 +69,96 @@ dinosaurStartButton.addEventListener("click", function () {
 
     dinosaurDistanceText.textContent = "距離：0 / 4000";
 
-    drawDinosaurScene();
+    // 開始遊戲動畫
+    if (dinosaurAnimationId !== null) {
+        cancelAnimationFrame(dinosaurAnimationId);
+    }
+
+    dinosaurGameLoop();
 
 });
+
+// =========================
+// 大獅奔跑動畫
+// =========================
+
+const lionRunImage = new Image();
+
+lionRunImage.src = "assets/images/dinosaur-game/lion-run-sheet.png";
+
+let lionFrame = 0;
+let lionFrameTimer = 0;
+
+const lionFrameWidth = 1 / 4;
+
+const lion = {
+    x: 120,
+    y: 340,
+    width: 100,
+    height: 100
+};
+
+
+// =========================
+// 繪製大獅
+// =========================
+
+function drawLion() {
+
+    if (!lionRunImage.complete || lionRunImage.naturalWidth === 0) {
+        return;
+    }
+
+    const frameWidth = lionRunImage.naturalWidth / 4;
+
+    dinosaurCtx.drawImage(
+        lionRunImage,
+        lionFrame * frameWidth,
+        0,
+        frameWidth,
+        lionRunImage.naturalHeight,
+        lion.x,
+        lion.y,
+        lion.width,
+        lion.height
+    );
+
+}
+
+
+// =========================
+// 更新奔跑動畫
+// =========================
+
+function updateLionAnimation() {
+
+    lionFrameTimer++;
+
+    if (lionFrameTimer >= 8) {
+
+        lionFrameTimer = 0;
+
+        lionFrame = (lionFrame + 1) % 4;
+
+    }
+
+}
+
+// =========================
+// 遊戲動畫循環
+// =========================
+
+let dinosaurAnimationId = null;
+
+function dinosaurGameLoop() {
+
+    // 清除並重新繪製遊戲畫面
+    drawDinosaurScene();
+
+    // 更新大獅動畫
+    updateLionAnimation();
+
+    // 持續執行下一幀
+    dinosaurAnimationId = requestAnimationFrame(dinosaurGameLoop);
+
+}
