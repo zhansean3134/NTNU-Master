@@ -55,8 +55,9 @@ function drawDinosaurScene() {
         200
     );
 
-    drawObstacles();
-    drawLion();
+console.log("目前障礙物數量：", obstacles.length);
+drawObstacles();
+drawLion();
 }
 
 
