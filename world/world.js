@@ -158,6 +158,63 @@ worldAnimationId = requestAnimationFrame(updateMainPlayer);
 }
 
 // =========================
+// 返回大世界
+// =========================
+
+function returnToWorld() {
+
+    const worldScreen = document.getElementById("world-screen");
+    const mainMapScreen = document.getElementById("main-map-screen");
+
+    const worldContainer = document.getElementById("world-map-container");
+
+    if (!worldScreen || !mainMapScreen || !worldContainer || !player) {
+        return;
+    }
+
+    // 停止本部地圖動畫
+    if (worldAnimationId !== null) {
+        cancelAnimationFrame(worldAnimationId);
+        worldAnimationId = null;
+    }
+
+    // 將大獅移回大世界容器
+    worldContainer.appendChild(player);
+
+    // 顯示大世界，隱藏本部
+    mainMapScreen.hidden = true;
+    worldScreen.hidden = false;
+
+    // 返回位置：大世界原始地圖座標
+    const worldWidth = worldContainer.clientWidth;
+    const worldHeight = worldContainer.clientHeight;
+
+    const playerHeight = player.offsetHeight;
+    const footOffset = playerHeight * 0.35;
+
+    playerX = 843.5 / MAP_SOURCE_WIDTH * worldWidth;
+
+    // 腳底中心放在 Y=670，位於原本 Y=656 邊界下方
+    playerY =
+        670 / MAP_SOURCE_HEIGHT * worldHeight - footOffset;
+
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 重置鍵盤與動畫狀態
+    pressedKeys = {};
+    playerMoving = false;
+
+    lastFrameTime = 0;
+    animationTime = 0;
+
+    // 重新啟動大世界移動
+    worldAnimationId = requestAnimationFrame(updatePlayer);
+
+    console.log("成功返回大世界！");
+}
+
+// =========================
 // 本部地圖玩家移動
 // =========================
 
@@ -213,9 +270,48 @@ function updateMainPlayer(timestamp) {
         moveY /= length;
     }
 
-    // 計算新位置
-    playerX += moveX * speed * deltaTime;
-    playerY += moveY * speed * deltaTime;
+// =========================
+// 計算新位置
+// =========================
+
+const oldX = playerX;
+const oldY = playerY;
+
+const nextX = playerX + moveX * speed * deltaTime;
+const nextY = playerY + moveY * speed * deltaTime;
+
+// 玩家腳底中心
+const footOffset = player.offsetHeight * 0.35;
+
+const oldFootY = oldY + footOffset;
+const nextFootY = nextY + footOffset;
+
+// 轉換成本部原始圖片座標
+const oldSourceY = oldFootY / height * 960;
+const nextSourceY = nextFootY / height * 960;
+
+const nextSourceX = nextX / width * 1706;
+
+// =========================
+// 本部出口判定
+// =========================
+
+if (
+    moveY > 0 &&
+    oldSourceY < 957 &&
+    nextSourceY >= 957 &&
+    nextSourceX >= 732 &&
+    nextSourceX <= 955
+) {
+
+    returnToWorld();
+
+    return;
+}
+
+// 尚未抵達出口，正常更新位置
+playerX = nextX;
+playerY = nextY;
 
     // 限制在地圖範圍內
     const playerWidth = player.offsetWidth;
