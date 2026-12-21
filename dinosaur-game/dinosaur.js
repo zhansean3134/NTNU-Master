@@ -72,6 +72,17 @@ dinosaurStartButton.addEventListener("click", function () {
 
     obstacles = [];
 
+    // 測試用：強制生成一個障礙物
+    obstacles.push({
+    x: 700,
+    y: 340,
+    width: 80,
+    height: 100,
+    text: "通識"
+    });
+
+console.log("障礙物測試：", obstacles);
+
 obstacleSpawnTimer = obstacleNextSpawn;
 
 obstacleNextSpawn = 1.5;
