@@ -211,6 +211,137 @@ function enterLibraryMap() {
 }
 
 // =========================
+// 進入公館小地圖
+// =========================
+
+function enterGongguanMap() {
+
+    const worldScreen = document.getElementById("world-screen");
+    const gongguanScreen = document.getElementById("gongguan-map-screen");
+    const gongguanContainer = document.getElementById("gongguan-map-container");
+
+    if (!worldScreen || !gongguanScreen || !gongguanContainer || !player) {
+        return;
+    }
+
+    // 停止大世界動畫
+    if (worldAnimationId !== null) {
+        cancelAnimationFrame(worldAnimationId);
+        worldAnimationId = null;
+    }
+
+    // 將大獅移動到公館地圖
+    gongguanContainer.appendChild(player);
+
+    worldScreen.hidden = true;
+    gongguanScreen.hidden = false;
+
+    const width = gongguanContainer.clientWidth;
+    const height = gongguanContainer.clientHeight;
+
+    // 出生位置：(878, 689)
+    playerX = 878 / 1706 * width;
+
+    playerY =
+        689 / 960 * height - player.offsetHeight * 0.35;
+
+    pressedKeys = {};
+    playerMoving = false;
+
+    lastFrameTime = 0;
+    animationTime = 0;
+
+    exitCooldownUntil = performance.now() + 1000;
+
+    worldAnimationId = requestAnimationFrame(updateGongguanPlayer);
+
+    console.log("成功進入公館地圖！");
+}
+
+// =========================
+// 公館地圖玩家移動
+// =========================
+
+function updateGongguanPlayer(timestamp) {
+
+    if (!player) return;
+
+    const container = document.getElementById("gongguan-map-container");
+
+    if (!container) return;
+
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+
+    if (!lastFrameTime) {
+        lastFrameTime = timestamp;
+    }
+
+    const deltaTime = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+    lastFrameTime = timestamp;
+
+    const speed = 220;
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (pressedKeys["ArrowUp"]) moveY -= 1;
+    if (pressedKeys["ArrowDown"]) moveY += 1;
+    if (pressedKeys["ArrowLeft"]) moveX -= 1;
+    if (pressedKeys["ArrowRight"]) moveX += 1;
+
+    const moving = moveX !== 0 || moveY !== 0;
+
+    if (moving) {
+        const length = Math.sqrt(moveX * moveX + moveY * moveY);
+
+        moveX /= length;
+        moveY /= length;
+
+        playerX += moveX * speed * deltaTime;
+        playerY += moveY * speed * deltaTime;
+
+        playerDirection =
+            Math.abs(moveX) > Math.abs(moveY)
+                ? (moveX > 0 ? "right" : "left")
+                : (moveY > 0 ? "down" : "up");
+    }
+
+    playerMoving = moving;
+
+    // 限制角色不超出地圖
+    const halfWidth = player.offsetWidth / 2;
+    const footOffset = player.offsetHeight * 0.35;
+
+    playerX = Math.max(halfWidth, Math.min(width - halfWidth, playerX));
+    playerY = Math.max(0, Math.min(height - footOffset, playerY));
+
+    // 更新角色位置
+    player.style.left = playerX + "px";
+    player.style.top = playerY + "px";
+
+    // 更新角色動畫
+    updatePlayerAnimation(deltaTime);
+
+    // 公館出口判定
+    const sourceX = playerX / width * 1706;
+    const sourceY = (playerY + footOffset) / height * 960;
+
+    if (
+        performance.now() >= exitCooldownUntil &&
+        sourceX >= 666 &&
+        sourceX <= 973 &&
+        sourceY >= 840 &&
+        sourceY <= 960
+    ) {
+        returnToWorld(376);
+        return;
+    }
+
+    worldAnimationId = requestAnimationFrame(updateGongguanPlayer);
+}
+
+// =========================
 // 返回大世界
 // =========================
 
@@ -219,10 +350,11 @@ function returnToWorld(returnY = 670) {
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
     const libraryScreen = document.getElementById("library-map-screen");
-
+    const gongguanScreen = document.getElementById("gongguan-map-screen");
+    
     const worldContainer = document.getElementById("world-map-container");
 
-   if (!worldScreen || !mainMapScreen || !libraryScreen || !worldContainer || !player) {
+   if (!worldScreen || !mainMapScreen || !libraryScreen || !gongguanScreen || !worldContainer || !player) {
     return;
     }
 
@@ -236,9 +368,10 @@ function returnToWorld(returnY = 670) {
     worldContainer.appendChild(player);
 
     // 顯示大世界，隱藏本部
-    mainMapScreen.hidden = true;
-    libraryScreen.hidden = true;
-    worldScreen.hidden = false;
+mainMapScreen.hidden = true;
+libraryScreen.hidden = true;
+gongguanScreen.hidden = true;
+worldScreen.hidden = false;
     // 返回位置：大世界原始地圖座標
     const worldWidth = worldContainer.clientWidth;
     const worldHeight = worldContainer.clientHeight;
@@ -635,12 +768,16 @@ document.addEventListener("keydown", function(event) {
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
     const libraryScreen = document.getElementById("library-map-screen");
-
+    const gongguanScreen = document.getElementById("gongguan-map-screen");
+    
     if (
         (!worldScreen || worldScreen.hidden) &&
         (!mainMapScreen || mainMapScreen.hidden) &&
-        (!libraryScreen || libraryScreen.hidden)
-    ) return;
+        (!libraryScreen || libraryScreen.hidden) &&
+        (!gongguanScreen || gongguanScreen.hidden)
+    ) {
+        return;
+    }
 
     const keys = [
         "ArrowUp",
@@ -906,7 +1043,32 @@ function updatePlayer(timestamp) {
 
     const moveDistanceY = moveY * speed * deltaTime;
 
-// 圖書館入口：由下往上進入
+// =========================
+// 公館入口：由下往上進入
+// =========================
+
+if (moveDistanceY < 0) {
+
+    const candidateX = playerX + moveDistanceX;
+    const candidateFootX = toSourceX(candidateX, width);
+
+    const candidateFootY = toSourceY(
+        playerY + moveDistanceY + footOffset,
+        height
+    );
+
+    if (
+        sourceFootY > 376 &&
+        candidateFootY <= 376 &&
+        candidateFootX >= 1453 &&
+        candidateFootX <= 1623
+    ) {
+        enterGongguanMap();
+        return;
+    }
+}
+
+    // 圖書館入口：由下往上進入
 if (moveDistanceY < 0) {
 
     const candidateX = playerX + moveDistanceX;
