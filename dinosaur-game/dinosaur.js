@@ -149,7 +149,7 @@ const obstacleTypes = [
     "系選修"
 ];
 
-const obstacleSpeed =500;
+const obstacleSpeed =700;
 
 let obstacleSpawnTimer = 0;
 
@@ -337,7 +337,7 @@ function updateObstacles(deltaTime) {
     if (obstacleSpawnTimer >= obstacleNextSpawn) {
         spawnObstacle();
         obstacleSpawnTimer = 0;
-        obstacleNextSpawn = 2 + Math.random() * 1.5;
+        obstacleNextSpawn = 0.5+ Math.random() * 1.5;
     }
 
     obstacles.forEach(obstacle => {
