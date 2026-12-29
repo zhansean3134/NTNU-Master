@@ -87,6 +87,9 @@ dinosaurLastTime = 0;
 lion.y = lion.groundY;
 lion.velocityY = 0;
 lion.isJumping = false;
+lionJumpPause = false;
+lionJumpPauseTimer = 0;
+lionJumpVelocityBeforePause = 0;
 lion.isCrouching = false;
 lionFrame = 0;
 lionFrameTimer = 0;
@@ -144,6 +147,7 @@ const lion = {
 
 let lionJumpPause = false;
 let lionJumpPauseTimer = 0;
+let lionJumpVelocityBeforePause = 0;
 // =========================
 // 障礙物系統
 // =========================
@@ -317,7 +321,9 @@ function updateLionJump() {
 
         if (lionJumpPauseTimer <= 0) {
             lionJumpPause = false;
-            lionJumpPauseTimer = 0;
+
+            // 恢復原本的下落速度
+            lion.velocityY = lionJumpVelocityBeforePause;
         }
 
         return;
@@ -330,12 +336,12 @@ function updateLionJump() {
     lion.y += lion.velocityY;
 
     // 抵達最高點
-    if (lion.velocityY >= 0 && !lionJumpPause) {
+    if (lion.velocityY >= 0 && lion.y < lion.groundY) {
 
         lionJumpPause = true;
         lionJumpPauseTimer = 0.1;
 
-        lion.velocityY = 0;
+        lionJumpVelocityBeforePause = lion.velocityY;
 
         return;
     }
