@@ -73,14 +73,7 @@ dinosaurStartButton.addEventListener("click", function () {
 
     obstacles = [];
 
-    // 測試用：強制生成一個障礙物
-    obstacles.push({
-    x: 700,
-    y: 340,
-    width: 80,
-    height: 100,
-    text: "通識"
-    });
+
 
 console.log("障礙物測試：", obstacles);
 
@@ -163,7 +156,7 @@ function spawnObstacle() {
         Math.floor(Math.random() * obstacleTypes.length)
     ];
 
-    const width = 70;
+    const width = 60;
     const height = 90;
 
     obstacles.push({
