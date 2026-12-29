@@ -337,7 +337,7 @@ function updateObstacles(deltaTime) {
     if (obstacleSpawnTimer >= obstacleNextSpawn) {
         spawnObstacle();
         obstacleSpawnTimer = 0;
-        obstacleNextSpawn =  Math.random() * 1.5;
+        obstacleNextSpawn = 2 + Math.random() * 1.5;
     }
 
     obstacles.forEach(obstacle => {
