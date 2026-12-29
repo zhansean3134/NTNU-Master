@@ -77,11 +77,20 @@ dinosaurStartButton.addEventListener("click", function () {
 
 console.log("障礙物測試：", obstacles);
 
+dinosaurGameOver = false;
+
 obstacles = [];
 obstacleSpawnTimer = 0;
-obstacleNextSpawn = 1.5;
+obstacleNextSpawn = 2;
 dinosaurLastTime = 0;
-dinosaurGameOver = false;
+
+lion.y = lion.groundY;
+lion.velocityY = 0;
+lion.isJumping = false;
+lion.isCrouching = false;
+lionFrame = 0;
+lionFrameTimer = 0;
+
     // 開始遊戲動畫
     if (dinosaurAnimationId !== null) {
         cancelAnimationFrame(dinosaurAnimationId);
@@ -508,5 +517,17 @@ document.addEventListener("keyup", function(event) {
         lion.isCrouching = false;
 
     }
+
+});
+
+dinosaurCanvas.addEventListener("click", function () {
+
+    if (!dinosaurGameOver) {
+        return;
+    }
+
+    dinosaurStartPanel.style.display = "block";
+
+    dinosaurGameOver = false;
 
 });
