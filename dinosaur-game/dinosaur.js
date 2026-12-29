@@ -88,6 +88,7 @@ obstacles = [];
 obstacleSpawnTimer = 0;
 obstacleNextSpawn = 1.5;
 dinosaurLastTime = 0;
+dinosaurGameOver = false;
     // 開始遊戲動畫
     if (dinosaurAnimationId !== null) {
         cancelAnimationFrame(dinosaurAnimationId);
@@ -324,6 +325,56 @@ function updateLionJump() {
 }
 
 // =========================
+// 碰撞判定
+// =========================
+
+function checkCollision() {
+
+    // 大獅的碰撞範圍
+    const lionBox = {
+        x: lion.x + 20,
+        y: lion.y + 15,
+        width: 60,
+        height: 80
+    };
+
+    // 檢查每個障礙物
+    for (const obstacle of obstacles) {
+
+        const obstacleBox = {
+            x: obstacle.x,
+            y: obstacle.y,
+            width: obstacle.width,
+            height: obstacle.height
+        };
+
+        // 矩形碰撞判定
+        if (
+            lionBox.x < obstacleBox.x + obstacleBox.width &&
+            lionBox.x + lionBox.width > obstacleBox.x &&
+            lionBox.y < obstacleBox.y + obstacleBox.height &&
+            lionBox.y + lionBox.height > obstacleBox.y
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function endDinosaurGame() {
+
+    dinosaurGameOver = true;
+
+    if (dinosaurAnimationId !== null) {
+        cancelAnimationFrame(dinosaurAnimationId);
+        dinosaurAnimationId = null;
+    }
+
+    console.log("遊戲失敗：碰撞障礙物");
+}
+
+// =========================
 // 更新障礙物
 // =========================
 
@@ -372,8 +423,12 @@ function lionJump() {
 
 let dinosaurAnimationId = null;
 let dinosaurLastTime = 0;
+let dinosaurGameOver = false;
 
 function dinosaurGameLoop(timestamp) {
+
+    if (dinosaurGameOver) return;
+
     if (dinosaurLastTime === 0) {
         dinosaurLastTime = timestamp;
     }
@@ -387,11 +442,16 @@ function dinosaurGameLoop(timestamp) {
     deltaTime = Math.min(deltaTime, 0.05);
     dinosaurLastTime = timestamp;
 
-    drawDinosaurScene();
-
     updateLionAnimation();
     updateLionJump();
     updateObstacles(deltaTime);
+
+    drawDinosaurScene();
+
+    if (checkCollision()) {
+        endDinosaurGame();
+        return;
+    }
 
     dinosaurAnimationId = requestAnimationFrame(dinosaurGameLoop);
 }
