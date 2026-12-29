@@ -105,8 +105,10 @@ lionJumpImage.src = "assets/images/dinosaur-game/lion-jump.png";
 
 // 大獅蹲低圖片
 const lionCrouchImage = new Image();
-
 lionCrouchImage.src = "assets/images/dinosaur-game/lion-crouch.png";
+
+const gameOverImage = new Image();
+gameOverImage.src = "assets/images/dinosaur-game/game-over-panel.png";
 
 let lionFrame = 0;
 let lionFrameTimer = 0;
@@ -356,12 +358,23 @@ function checkCollision() {
 }
 
 function endDinosaurGame() {
-
     dinosaurGameOver = true;
 
     if (dinosaurAnimationId !== null) {
         cancelAnimationFrame(dinosaurAnimationId);
         dinosaurAnimationId = null;
+    }
+
+    drawDinosaurScene();
+
+    if (gameOverImage.complete && gameOverImage.naturalWidth > 0) {
+        dinosaurCtx.drawImage(
+            gameOverImage,
+            0,
+            0,
+            960,
+            540
+        );
     }
 
     console.log("遊戲失敗：碰撞障礙物");
