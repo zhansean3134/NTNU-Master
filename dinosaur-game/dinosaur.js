@@ -142,6 +142,8 @@ const lion = {
     isCrouching: false
 };
 
+let lionJumpPause = false;
+let lionJumpPauseTimer = 0;
 // =========================
 // 障礙物系統
 // =========================
@@ -302,10 +304,22 @@ function updateLionAnimation() {
 // =========================
 // 大獅跳躍更新
 // =========================
-
 function updateLionJump() {
 
     if (!lion.isJumping) {
+        return;
+    }
+
+    // 最高點停頓
+    if (lionJumpPause) {
+
+        lionJumpPauseTimer -= 1 / 60;
+
+        if (lionJumpPauseTimer <= 0) {
+            lionJumpPause = false;
+            lionJumpPauseTimer = 0;
+        }
+
         return;
     }
 
@@ -315,17 +329,27 @@ function updateLionJump() {
     // 更新垂直位置
     lion.y += lion.velocityY;
 
+    // 抵達最高點
+    if (lion.velocityY >= 0 && !lionJumpPause) {
+
+        lionJumpPause = true;
+        lionJumpPauseTimer = 0.1;
+
+        lion.velocityY = 0;
+
+        return;
+    }
+
     // 回到地面
     if (lion.y >= lion.groundY) {
 
         lion.y = lion.groundY;
-
         lion.velocityY = 0;
-
         lion.isJumping = false;
 
+        lionJumpPause = false;
+        lionJumpPauseTimer = 0;
     }
-
 }
 
 // =========================
