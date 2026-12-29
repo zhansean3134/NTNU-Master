@@ -336,15 +336,15 @@ function updateLionJump() {
     lion.y += lion.velocityY;
 
     // 抵達最高點
-    if (lion.velocityY >= 0 && lion.y < lion.groundY) {
+if (lion.velocityY >= 0 && lion.y < lion.groundY) {
 
-        lionJumpPause = true;
-        lionJumpPauseTimer = 0.1;
+    lionJumpPause = true;
+    lionJumpPauseTimer = 0.1;
 
-        lionJumpVelocityBeforePause = lion.velocityY;
+    lionJumpVelocityBeforePause = lion.gravity;
 
-        return;
-    }
+    return;
+}
 
     // 回到地面
     if (lion.y >= lion.groundY) {
