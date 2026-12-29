@@ -787,6 +787,15 @@ function showDevelopmentMessage() {
 
 document.addEventListener("keydown", function(event) {
 
+    document.addEventListener("keydown", function(event) {
+
+    if (!document.getElementById("dinosaur-game-screen").hidden) {
+        return;
+    }
+
+    // 原本的地圖移動程式碼全部保留
+});
+
     const worldScreen = document.getElementById("world-screen");
     const mainMapScreen = document.getElementById("main-map-screen");
     const libraryScreen = document.getElementById("library-map-screen");
