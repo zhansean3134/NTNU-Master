@@ -163,7 +163,7 @@ function spawnObstacle() {
     ];
 
     const width = 70;
-    const height = 100;
+    const height = 90;
 
     obstacles.push({
         x: 960,
