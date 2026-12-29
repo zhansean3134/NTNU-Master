@@ -149,7 +149,7 @@ const obstacleTypes = [
     "系選修"
 ];
 
-const obstacleSpeed =220;
+const obstacleSpeed =350;
 
 let obstacleSpawnTimer = 0;
 
@@ -158,24 +158,21 @@ let obstacleNextSpawn = 1.5;
 
 // 產生障礙物
 function spawnObstacle() {
-    console.log("spawnObstacle 已執行");
     const text = obstacleTypes[
         Math.floor(Math.random() * obstacleTypes.length)
     ];
 
-    const width = text.length * 32 + 16;
+    const width = 90;
     const height = 100;
 
     obstacles.push({
-        x: 850,
+        x: 960,
         y: 440 - height,
         width: width,
         height: height,
         text: text
     });
-
 }
-
 
 // =========================
 // 繪製大獅
