@@ -322,8 +322,8 @@ function updateLionJump() {
         if (lionJumpPauseTimer <= 0) {
             lionJumpPause = false;
 
-            // 恢復原本的下落速度
-           lion.velocityY = lionJumpVelocityBeforePause + lion.gravity * 6;
+            // 恢復下落速度，並稍微加快
+            lion.velocityY = lionJumpVelocityBeforePause + lion.gravity * 8;
         }
 
         return;
@@ -332,19 +332,24 @@ function updateLionJump() {
     // 重力影響
     lion.velocityY += lion.gravity;
 
+    // 按住下方向鍵時，加速下落
+    if (lion.isDownPressed && lion.velocityY > 0) {
+        lion.velocityY += 0.35;
+    }
+
     // 更新垂直位置
     lion.y += lion.velocityY;
 
     // 抵達最高點
-if (lion.velocityY >= 0 && lion.y < lion.groundY) {
+    if (lion.velocityY >= 0 && lion.y < lion.groundY) {
 
-    lionJumpPause = true;
-    lionJumpPauseTimer = 0.1;
+        lionJumpPause = true;
+        lionJumpPauseTimer = 0.1;
 
-    lionJumpVelocityBeforePause = lion.velocityY;
+        lionJumpVelocityBeforePause = lion.velocityY;
 
-    return;
-}
+        return;
+    }
 
     // 回到地面
     if (lion.y >= lion.groundY) {
@@ -507,6 +512,10 @@ function dinosaurGameLoop(timestamp) {
 
 document.addEventListener("keydown", function(event) {
 
+    if (event.code === "ArrowDown") {
+    lion.isDownPressed = true;
+    }
+
     if (dinosaurScreen.hidden) {
         return;
     }
@@ -543,9 +552,8 @@ document.addEventListener("keydown", function(event) {
 document.addEventListener("keyup", function(event) {
 
     if (event.code === "ArrowDown") {
-
+        lion.isDownPressed = false;
         lion.isCrouching = false;
-
     }
 
 });
