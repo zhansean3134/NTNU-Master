@@ -142,7 +142,8 @@ const lion = {
     jumpPower: -12,
 
     isJumping: false,
-    isCrouching: false
+    isCrouching: false,
+    isDownPressed: false
 };
 
 let lionJumpPause = false;
@@ -333,9 +334,10 @@ function updateLionJump() {
     lion.velocityY += lion.gravity;
 
     // 按住下方向鍵時，加速下落
-    if (lion.isDownPressed && lion.velocityY > 0) {
-        lion.velocityY += 0.35;
-    }
+// 按住下方向鍵時，加速下落
+if (lion.isDownPressed) {
+    lion.velocityY += 0.8;
+}
 
     // 更新垂直位置
     lion.y += lion.velocityY;
