@@ -323,7 +323,7 @@ function updateLionJump() {
             lionJumpPause = false;
 
             // 恢復原本的下落速度
-            lion.velocityY = lionJumpVelocityBeforePause;
+           lion.velocityY = lionJumpVelocityBeforePause + lion.gravity * 6;
         }
 
         return;
@@ -341,7 +341,7 @@ if (lion.velocityY >= 0 && lion.y < lion.groundY) {
     lionJumpPause = true;
     lionJumpPauseTimer = 0.1;
 
-    lionJumpVelocityBeforePause = lion.gravity;
+    lionJumpVelocityBeforePause = lion.velocityY;
 
     return;
 }
